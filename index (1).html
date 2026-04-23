@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KASHI EDITZ | 𝐃𝐀𝐓𝐀𝐁𝐀𝐒𝐄</title>
+    <!-- Inline SVG Icons — No external icon CDN needed (fixes missing icons) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+        :root {
+            --blue: #0A84FF;
+            --blue-dark: #0070E0;
+            --green: #25D366;
+            --red: #FF453A;
+            --purple: #BF5AF2;
+            --bg-dark: #000000;
+            --bg-card-dark: #111111;
+            --bg-input-dark: #1A1A1A;
+            --border-dark: #222222;
+            --text-dark: #ffffff;
+            --sub-dark: #8E8E93;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            transition: background 0.3s, color 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* LIGHT MODE */
+        body.light { background: #F2F2F7; color: #1C1C1E; }
+        body.light .card { background: #fff; border-color: #E5E5EA; }
+        body.light .input-box { background: #F2F2F7; border-color: #D1D1D6; color: #1C1C1E; }
+        body.light .item-bg { background: #F9F9FB; border-color: rgba(0,0,0,0.06); }
+        body.light header { background: rgba(242,242,247,0.85); border-color: #E5E5EA; }
+        body.light .sub-text { color: #6C6C70; }
+        body.light .theme-btn { background: #E5E5EA; }
+        body.light .tab-bar { background: #E5E5EA; }
+        body.light .history-empty { background: #fff; border-color: #E5E5EA; }
+
+        .app-wrap {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid #1C1C1E;
+            padding: 14px 18px 12px;
+        }
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        /* Animated Logo Icon */
+        .logo-wrap {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #0A84FF 0%, #5E5CE6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 18px rgba(10,132,255,0.45);
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .logo-wrap::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+            border-radius: 13px;
+        }
+        .logo-wrap svg { width: 22px; height: 22px; fill: white; position: relative; z-index: 1; }
+
+        .brand-text h1 {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            color: #fff;
+        }
+        body.light .brand-text h1 { color: #1C1C1E; }
+        .brand-text span {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--blue);
+            letter-spacing: 0.2px;
+        }
+
+        /* Jerry King Badge */
+        .jk-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #FFD60A;
+            background: rgba(255,214,10,0.12);
+            border: 1px solid rgba(255,214,10,0.25);
+            border-radius: 20px;
+            padding: 2px 7px;
+            margin-top: 3px;
+            letter-spacing: 0.3px;
+        }
+        .jk-badge svg { width: 9px; height: 9px; fill: #FFD60A; }
+
+        /* Theme Toggle */
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #1C1C1E;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s;
+        }
+        .theme-btn:active { transform: scale(0.88); }
+        .theme-btn svg { width: 18px; height: 18px; }
+
+        /* MAIN */
+        main {
+            flex: 1;
+            padding: 16px 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* TAB BAR */
+        .tab-bar {
+            display: flex;
+            background: #1C1C1E;
+            border-radius: 12px;
+            padding: 3px;
+            gap: 3px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 9px 0;
+            border-radius: 10px;
+            border: none;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s;
+            background: transparent;
+            color: #8E8E93;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .tab-btn svg { width: 14px; height: 14px; fill: currentColor; }
+        .tab-btn.active {
+            background: var(--blue);
+            color: #fff;
+            box-shadow: 0 3px 12px rgba(10,132,255,0.4);
+        }
+
+        /* CARD */
+        .card {
+            background: #111111;
+            border: 1px solid #222222;
+            border-radius: 18px;
+            padding: 18px;
+            transition: all 0.3s;
+        }
+
+        .section-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #8E8E93;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 14px;
+        }
+
+        /* TYPE TOGGLE */
+        .type-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .type-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1.5px solid transparent;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+            color: #8E8E93;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+        .type-btn svg { width: 15px; height: 15px; fill: currentColor; }
+        .type-btn.selected {
+            background: rgba(10,132,255,0.12);
+            color: var(--blue);
+            border-color: rgba(10,132,255,0.35);
+        }
+        body.light .type-btn { color: #6C6C70; }
+
+        /* INPUT */
+        .input-box {
+            width: 100%;
+            background: #1A1A1A;
+            border: 1.5px solid #2C2C2E;
+            border-radius: 13px;
+            padding: 14px 16px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            outline: none;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+        .input-box::placeholder { color: #48484A; font-weight: 500; font-size: 15px; letter-spacing: 0; }
+        .input-box:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10,132,255,0.18); }
+
+        /* SEARCH BUTTON */
+        .search-btn {
+            width: 100%;
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 13px;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            box-shadow: 0 4px 18px rgba(10,132,255,0.4);
+            transition: all 0.2s;
+            letter-spacing: 0.2px;
+        }
+        .search-btn:active { transform: scale(0.97); background: var(--blue-dark); }
+        .search-btn svg { width: 17px; height: 17px; fill: white; }
+
+        /* ANIMATIONS */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(10,132,255,0.5); }
+            70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(10,132,255,0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(10,132,255,0); }
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes dots {
+            0%, 20% { opacity: 0.2; }
+            50% { opacity: 1; }
+            80%, 100% { opacity: 0.2; }
+        }
+        .slide-up { animation: slideUp 0.35s cubic-bezier(0.16,1,0.3,1) forwards; }
+
+        /* LOADING */
+        .loading-card {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 18px;
+            padding: 36px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        .spinner-ring {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(10,132,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse-ring 1.4s ease-in-out infinite;
+        }
+        .spinner-ring::after {
+            content: '';
+            width: 36px;
+            height: 36px;
+            border: 3px solid transparent;
+            border-top-color: var(--blue);
+            border-right-color: rgba(10,132,255,0.3);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        .loading-dots { display: flex; gap: 5px; }
+        .loading-dots span {
+            width: 6px; height: 6px;
+            background: #8E8E93;
+            border-radius: 50%;
+            animation: dots 1.4s infinite;
+        }
+        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+        .loading-text { font-size: 14px; font-weight: 600; color: #8E8E93; }
+
+        /* RESULT CARD */
+        .result-card {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+        .result-header {
+            padding: 14px 18px;
+            background: linear-gradient(135deg, rgba(10,132,255,0.12) 0%, rgba(94,92,230,0.08) 100%);
+            border-bottom: 1px solid #222;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .result-header svg { width: 16px; height: 16px; fill: var(--blue); }
+        .result-header span {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .result-body { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .info-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .info-icon svg { width: 18px; height: 18px; }
+        .info-icon.blue { background: rgba(10,132,255,0.12); }
+        .info-icon.blue svg { fill: var(--blue); }
+        .info-icon.purple { background: rgba(191,90,242,0.12); }
+        .info-icon.purple svg { fill: var(--purple); }
+        .info-icon.green { background: rgba(37,211,102,0.12); }
+        .info-icon.green svg { fill: #34C759; }
+        .info-icon.orange { background: rgba(255,159,10,0.12); }
+        .info-icon.orange svg { fill: #FF9F0A; }
+
+        .info-content .label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #8E8E93;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+        .info-content .value {
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.3;
+        }
+        .info-content .value.sm { font-size: 13px; font-weight: 600; color: #D1D1D6; line-height: 1.5; }
+        body.light .info-content .value { color: #1C1C1E; }
+        body.light .info-content .value.sm { color: #3A3A3C; }
+
+        /* Map Button */
+        .map-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 7px 13px;
+            background: rgba(52,199,89,0.12);
+            color: #34C759;
+            border: 1px solid rgba(52,199,89,0.25);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.15s;
+            letter-spacing: 0.2px;
+        }
+        .map-btn:active { transform: scale(0.95); background: rgba(52,199,89,0.2); }
+        .map-btn svg { width: 11px; height: 11px; fill: #34C759; }
+
+        /* Divider */
+        .divider {
+            border: none;
+            border-top: 1px solid #222;
+            margin: 4px 0;
+        }
+        body.light .divider { border-color: #E5E5EA; }
+
+        .phones-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #8E8E93;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .phones-label svg { width: 12px; height: 12px; fill: #8E8E93; }
+
+        .phone-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1A1A1A;
+            border: 1px solid #2C2C2E;
+            border-radius: 14px;
+            padding: 13px 14px;
+            margin-bottom: 10px;
+        }
+        body.light .phone-item { background: #F2F2F7; border-color: #E5E5EA; }
+        .phone-num {
+            font-size: 18px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        body.light .phone-num { color: #1C1C1E; }
+        .phone-sub { font-size: 10px; color: #8E8E93; font-weight: 600; text-transform: uppercase; margin-bottom: 4px; }
+        
+        .call-btn {
+            width: 40px;
+            height: 40px;
+            background: #34C759;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 14px rgba(52,199,89,0.35);
+            transition: transform 0.15s;
+            flex-shrink: 0;
+        }
+        .call-btn:active { transform: scale(0.88); }
+        .call-btn svg { width: 16px; height: 16px; fill: white; }
+
+        /* ERROR CARD */
+        .error-card {
+            background: #111;
+            border: 1px solid rgba(255,69,58,0.25);
+            border-radius: 18px;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .error-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(255,69,58,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+        }
+        .error-icon svg { width: 24px; height: 24px; fill: var(--red); }
+        .error-title { font-size: 15px; font-weight: 800; color: var(--red); margin-bottom: 6px; }
+        .error-msg { font-size: 13px; color: #8E8E93; font-weight: 500; }
+
+        /* HISTORY */
+        .hist-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 2px; }
+        .hist-title { font-size: 13px; font-weight: 700; color: #8E8E93; }
+        .hist-clear { font-size: 12px; font-weight: 700; color: var(--blue); background: none; border: none; cursor: pointer; padding: 4px; }
+
+        .hist-item {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 14px;
+            padding: 13px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-bottom: 10px;
+        }
+        body.light .hist-item { background: #fff; border-color: #E5E5EA; }
+        .hist-item:active { transform: scale(0.97); }
+
+        .hist-icon {
+            width: 38px;
+            height: 38px;
+            background: #1A1A1A;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        body.light .hist-icon { background: #F2F2F7; }
+        .hist-icon svg { width: 15px; height: 15px; fill: var(--blue); }
+        .hist-query { font-size: 14px; font-weight: 800; color: #fff; }
+        body.light .hist-query { color: #1C1C1E; }
+        .hist-name { font-size: 11px; color: #8E8E93; font-weight: 500; margin-top: 2px; }
+        .hist-arrow svg { width: 13px; height: 13px; fill: #48484A; }
+
+        .hist-empty {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 18px;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .hist-empty svg { width: 36px; height: 36px; fill: #48484A; margin-bottom: 12px; }
+        .hist-empty p { font-size: 13px; color: #8E8E93; font-weight: 500; }
+
+        /* FOOTER */
+        footer {
+            padding: 14px 16px 20px;
+            text-align: center;
+        }
+        .footer-text {
+            font-size: 10px;
+            font-weight: 800;
+            color: #3A3A3C;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        .wa-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px;
+            background: rgba(37,211,102,0.08);
+            color: var(--green);
+            border: 1.5px solid rgba(37,211,102,0.2);
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+        .wa-btn:active { transform: scale(0.97); background: rgba(37,211,102,0.14); }
+        .wa-btn svg { width: 18px; height: 18px; fill: var(--green); }
+
+        ::-webkit-scrollbar { display: none; }
+        #view-search { display: flex; flex-direction: column; gap: 14px; }
+        #view-history { display: none; flex-direction: column; }
+        #view-history.active { display: flex; }
+
+        /* SVG ICONS INLINE */
+    </style>
+</head>
+<body>
+<div class="app-wrap">
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="logo-wrap">
+                    <!-- Database/Shield Icon -->
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C8.13 2 5 3.79 5 6v12c0 2.21 3.13 4 7 4s7-1.79 7-4V6c0-2.21-3.13-4-7-4zm0 2c3.31 0 5 1.34 5 2s-1.69 2-5 2-5-1.34-5-2 1.69-2 5-2zm5 12c0 .66-1.69 2-5 2s-5-1.34-5-2v-2.23c1.38.78 3.1 1.23 5 1.23s3.62-.45 5-1.23V16zm0-5c0 .66-1.69 2-5 2s-5-1.34-5-2V8.77C8.38 9.55 10.1 10 12 10s3.62-.45 5-1.23V11z"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>KASHI EDITZ</h1>
+                    <span>Database Network</span>
+                    <div>
+                        <span class="jk-badge">
+                            <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            KASHI EDITZ 
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <button class="theme-btn" onclick="toggleTheme()" id="theme-toggle" title="Toggle theme">
+                <!-- Moon icon default -->
+                <svg id="theme-icon" viewBox="0 0 24 24" fill="#FFD60A">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main>
+
+        <!-- TAB BAR -->
+        <div class="tab-bar">
+            <button class="tab-btn active" id="tab-search" onclick="switchTab('search')">
+                <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                𝗦𝗲𝗮𝗿𝗰𝗵
+            </button>
+            <button class="tab-btn" id="tab-history" onclick="switchTab('history')">
+                <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+                𝗛𝗶𝘀𝘁𝗼𝗿𝘆
+            </button>
+        </div>
+
+        <!-- SEARCH VIEW -->
+        <div id="view-search">
+
+            <div class="card">
+                <div class="section-label">Select Lookup Type</div>
+
+                <div class="type-toggle">
+                    <button class="type-btn selected" id="type-sim" onclick="setType('sim')">
+                        <svg viewBox="0 0 24 24"><path d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+                        𝗦𝗜𝗠 𝗡𝘂𝗺𝗯𝗲𝗿
+                    </button>
+                    <button class="type-btn" id="type-cnic" onclick="setType('cnic')">
+                        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+                        𝗖𝗡𝗜𝗖
+                    </button>
+                </div>
+
+                <input id="lookup-input" class="input-box" type="tel" placeholder="𝟶𝟹𝚇𝚇𝚇𝚇𝚇𝚇𝚇𝚇𝚇" maxlength="11" autocomplete="off">
+                <button class="search-btn" onclick="handleSearch()">
+                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    𝗦𝗲𝗮𝗿𝗰𝗵 𝗗𝗮𝘁𝗮𝗯𝗮𝘀𝗲
+                </button>
+            </div>
+
+            <div id="results-container"></div>
+        </div>
+
+        <!-- HISTORY VIEW -->
+        <div id="view-history">
+            <div class="hist-header">
+                <span class="hist-title">Recent Searches</span>
+                <button class="hist-clear" onclick="clearHistory()">Clear All</button>
+            </div>
+            <div id="history-list"></div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p class="footer-text">𝗣𝗢𝗪𝗘𝗥𝗘𝗗 𝗕𝗬 KASHI EDITZ 💀🚩</p>
+        <a href="𝗬𝗢𝗨𝗥 𝗖𝗛𝗔𝗡𝗡𝗘𝗟 𝗟𝗜𝗡𝗞" target="https://whatsapp.com/channel/0029VazHlb29hXF73G4AjC2c" class="wa-btn">
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+            𝗝𝗢𝗜𝗡 𝗪𝗛𝗔𝗧𝗦𝗔𝗣𝗣 𝗖𝗛𝗔𝗡𝗡𝗘𝗟
+        </a>
+    </footer>
+
+</div>
+
+<script>
+    const API_URL = "https://sim-api.fakcloud.tech/";
+    let currentType = "sim";
+
+    // ── THEME ──────────────────────────────────────────────
+    function initTheme() {
+        const saved = localStorage.getItem('lh_theme') || 'dark';
+        applyTheme(saved);
+    }
+    function applyTheme(t) {
+        document.body.classList.toggle('light', t === 'light');
+        const icon = document.getElementById('theme-icon');
+        if (t === 'light') {
+            icon.setAttribute('fill', '#FF9F0A');
+            icon.innerHTML = '<path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5l-1 3h2l-1-3zm0 17l1-3h-2l1 3zM4.22 5.64l-1.42 1.42 2.12 2.12 1.42-1.42-2.12-2.12zM19.78 18.36l1.42-1.42-2.12-2.12-1.42 1.42 2.12 2.12zM1 11h3v2H1v-2zm20 0h-3v2h3v-2zM4.22 18.36l2.12-2.12-1.42-1.42-2.12 2.12 1.42 1.42zM19.78 5.64l-2.12 2.12 1.42 1.42 2.12-2.12-1.42-1.42z"/>';
+        } else {
+            icon.setAttribute('fill', '#FFD60A');
+            icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+    }
+    function toggleTheme() {
+        const isLight = document.body.classList.contains('light');
+        const next = isLight ? 'dark' : 'light';
+        localStorage.setItem('lh_theme', next);
+        applyTheme(next);
+    }
+    initTheme();
+
+    // ── TABS ───────────────────────────────────────────────
+    function switchTab(tab) {
+        const sv = document.getElementById('view-search');
+        const hv = document.getElementById('view-history');
+        const ts = document.getElementById('tab-search');
+        const th = document.getElementById('tab-history');
+
+        if (tab === 'search') {
+            sv.style.display = 'flex';
+            hv.classList.remove('active');
+            ts.classList.add('active');
+            th.classList.remove('active');
+        } else {
+            sv.style.display = 'none';
+            hv.classList.add('active');
+            th.classList.add('active');
+            ts.classList.remove('active');
+            renderHistory();
+        }
+    }
+
+    // ── TYPE TOGGLE ────────────────────────────────────────
+    function setType(type) {
+        currentType = type;
+        const sim = document.getElementById('type-sim');
+        const cnic = document.getElementById('type-cnic');
+        const inp = document.getElementById('lookup-input');
+
+        if (type === 'sim') {
+            sim.classList.add('selected');
+            cnic.classList.remove('selected');
+            inp.placeholder = '03XXXXXXXXX';
+            inp.maxLength = 11;
+            inp.inputMode = 'tel';
+        } else {
+            cnic.classList.add('selected');
+            sim.classList.remove('selected');
+            inp.placeholder = '1234512345671';
+            inp.maxLength = 13;
+            inp.inputMode = 'numeric';
+        }
+        document.getElementById('results-container').innerHTML = '';
+    }
+
+    // ── NORMALIZE ──────────────────────────────────────────
+    function normalizeInput(raw, type) {
+        let c = raw.replace(/\D/g, '');
+        if (type === 'sim') {
+            if (c.length === 11 && c.startsWith('0')) c = c.substring(1);
+            if (c.length === 10 && c.startsWith('3')) return c;
+        } else {
+            if (c.length === 13) return c;
+        }
+        return null;
+    }
+
+    // ── SEARCH ─────────────────────────────────────────────
+    async function handleSearch() {
+        const raw = document.getElementById('lookup-input').value.trim();
+        if (!raw) { showError('Please enter a number or CNIC.'); return; }
+        const normalized = normalizeInput(raw, currentType);
+        if (!normalized) {
+            showError(currentType === 'sim'
+                ? 'Invalid number. Use format: 03XXXXXXXXX'
+                : 'Invalid CNIC. Must be 13 digits.');
+            return;
+        }
+        await performLookup(normalized);
+    }
+
+    document.getElementById('lookup-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') handleSearch();
+    });
+
+    // ── API CALL ───────────────────────────────────────────
+    async function performLookup(query) {
+        showLoading();
+        try {
+            const res = await fetch(`${API_URL}?q=${encodeURIComponent(query)}`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (data.success && data.data && data.data.records && data.data.records.length > 0) {
+                showResult(data.data.records);
+                addHistory(query, data.data.records[0].full_name || 'Unknown');
+            } else {
+                showError('No record found in the database.');
+            }
+        } catch (err) {
+            showError('Network error. Server might be busy.');
+        }
+    }
+
+    // ── LOADING UI ─────────────────────────────────────────
+    function showLoading() {
+        const rc = document.getElementById('results-container');
+        rc.innerHTML = `
+        <div class="loading-card slide-up">
+            <div class="spinner-ring"></div>
+            <p class="loading-text">Connecting to Database</p>
+            <div class="loading-dots">
+                <span></span><span></span><span></span>
+            </div>
+        </div>`;
+    }
+
+    // ── ERROR UI ───────────────────────────────────────────
+    function showError(msg) {
+        document.getElementById('results-container').innerHTML = `
+        <div class="error-card slide-up">
+            <div class="error-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            </div>
+            <p class="error-title">Not Found</p>
+            <p class="error-msg">${escapeHtml(msg)}</p>
+        </div>`;
+    }
+
+    // ── RESULT UI ──────────────────────────────────────────
+    function showResult(records) {
+        const p = records[0];
+        const uniqueNums = [...new Set(records.map(r => r.phone).filter(Boolean))];
+        const addr = p.address || '';
+        const mapsUrl = addr
+            ? `https://maps.google.com/?q=${encodeURIComponent(addr)}`
+            : null;
+
+        let phonesHtml = '';
+        uniqueNums.forEach(num => {
+            phonesHtml += `
+            <div class="phone-item">
+                <div>
+                    <p class="phone-sub">Phone Number</p>
+                    <p class="phone-num">${escapeHtml(num)}</p>
+                </div>
+                <a href="tel:${escapeHtml(num)}" class="call-btn">
+                    <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                </a>
+            </div>`;
+        });
+
+        document.getElementById('results-container').innerHTML = `
+        <div class="result-card slide-up">
+            <div class="result-header">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+                <span>User Details</span>
+            </div>
+            <div class="result-body">
+
+                <div class="info-row">
+                    <div class="info-icon blue">
+                        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    </div>
+                    <div class="info-content">
+                        <p class="label">Full Name</p>
+                        <p class="value">${escapeHtml(p.full_name || 'N/A')}</p>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-icon purple">
+                        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+                    </div>
+                    <div class="info-content">
+                        <p class="label">CNIC Number</p>
+                        <p class="value">${escapeHtml(p.cnic || 'N/A')}</p>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-icon green">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                    </div>
+                    <div class="info-content">
+                        <p class="label">Address</p>
+                        <p class="value sm">${escapeHtml(addr || 'N/A')}</p>
+                        ${mapsUrl ? `<a href="${mapsUrl}" target="_blank" class="map-btn">
+                            <svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+                            View on Google Maps
+                        </a>` : ''}
+                    </div>
+                </div>
+
+                <hr class="divider">
+
+                <div>
+                    <div class="phones-label">
+                        <svg viewBox="0 0 24 24"><path d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+                        Registered Numbers (${uniqueNums.length})
+                    </div>
+                    ${phonesHtml}
+                </div>
+
+            </div>
+        </div>`;
+    }
+
+    // ── HISTORY ────────────────────────────────────────────
+    function getHistoryKey() {
+        return 'lh_history_v2';
+    }
+
+    function loadHistory() {
+        try { return JSON.parse(localStorage.getItem(getHistoryKey()) || '[]'); }
+        catch { return []; }
+    }
+
+    function saveHistory(arr) {
+        localStorage.setItem(getHistoryKey(), JSON.stringify(arr));
+    }
+
+    function addHistory(query, name) {
+        let arr = loadHistory();
+        // Remove duplicate if exists
+        arr = arr.filter(x => x.query !== query);
+        arr.unshift({ query, name, ts: Date.now() });
+        if (arr.length > 20) arr.pop();
+        saveHistory(arr);
+    }
+
+    function clearHistory() {
+        saveHistory([]);
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('history-list');
+        const arr = loadHistory();
+        if (!arr.length) {
+            list.innerHTML = `
+            <div class="hist-empty">
+                <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+                <p>No search history found.</p>
+            </div>`;
+            return;
+        }
+        list.innerHTML = arr.map(item => `
+        <div class="hist-item" onclick="fillSearch('${escapeHtml(item.query)}')">
+            <div style="display:flex;align-items:center;">
+                <div class="hist-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor" style="width:15px;height:15px;fill:#0A84FF;">
+                        ${item.query.length === 13 && !item.query.startsWith('0')
+                            ? '<path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/>'
+                            : '<path d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/>'}
+                    </svg>
+                </div>
+                <div>
+                    <p class="hist-query">${escapeHtml(item.query)}</p>
+                    <p class="hist-name">${escapeHtml(item.name)}</p>
+                </div>
+            </div>
+            <div class="hist-arrow">
+                <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+            </div>
+        </div>`).join('');
+    }
+
+    window.fillSearch = function(query) {
+        document.getElementById('lookup-input').value = query;
+        switchTab('search');
+        const isCnic = query.length === 13 && !query.startsWith('0');
+        setType(isCnic ? 'cnic' : 'sim');
+        handleSearch();
+    };
+
+    // ── UTILS ──────────────────────────────────────────────
+    function escapeHtml(s) {
+        if (!s) return '';
+        return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    // Init
+    setType('sim');
+    renderHistory();
+</script>
+</body>
+</html>
